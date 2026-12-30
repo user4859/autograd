@@ -76,14 +76,16 @@ The MNIST demonstration trains a small fully connected neural network and evalua
 
 The model is intended for education and experimentation, not production use. Training speed and accuracy are very limited compared with established machine-learning libraries.
 
+However, the saved model reached a validation accuracy of ~97% using the momentum optimizer.
+
 ## Limitations and Possible Improvements
 
 - Only fully connected linear layers are currently implemented.
 - Backpropagation currently only supports the Softmax and cross-entropy combination or raw output.
-- There are no advanced optimisers such as Adam or momentum-based gradient descent.
+- There are no advanced optimisers such as Adam.
 - More activation functions, initialisation methods, tests, and numerical checks could be added.
 
-However, all of the above could be added quickly, as the hard part of creating the inital systems is done.
+However, all of the above could be added quickly, as the hard part of creating the initial systems is done.
 
 ## Learning Resources
 

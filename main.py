@@ -368,10 +368,16 @@ class LinearLayer():
                         "A backward pass must have been completed immediately before updating layer parameters."
                         )
 
-        try: 
-            float(learning_rate)
+        try:
+            learning_rate = float(learning_rate)
         except (TypeError, ValueError) as exc:
-           raise TypeError("Learning rate must be a number, preferably float") from exc
+            raise TypeError("Learning rate must be a number, preferably float") from exc
+
+        if not np.isfinite(learning_rate):
+            raise ValueError(f"Learning rate must be finite, currently it is - {learning_rate}")
+
+        if learning_rate < 0:
+            raise ValueError(f"Learning rate must be non-negative, currently it is - {learning_rate}")
         
         self.weight_matrix -= self.gradients["dW"] * learning_rate
         self.weight_matrix = self.weight_matrix.astype(self.precision)
@@ -531,7 +537,7 @@ class Model():
         layers.append([self.normalisation_function])
 
         self.modules = layers
-        # self.gradients serves no functional purpose, but makes it easier to access all the different layers' gradients at once.
+
         self.gradients = {f"Layer {i}": {} for i in range(1, self.number_of_layers + 1)}
 
         self.parameters = {}
@@ -660,13 +666,16 @@ class Model():
         if self.last_operation != "backwards":
             raise SequenceError("Must complete a backward pass immediately before updating a model's parameters.")
 
-        try: 
-            float(abs(learning_rate))
+        try:
+            learning_rate = float(learning_rate)
         except (TypeError, ValueError) as exc:
             raise TypeError("Learning rate must be a number, preferably float") from exc
 
         if not np.isfinite(learning_rate):
             raise ValueError(f"Learning rate must be finite, currently it is - {learning_rate}")
+
+        if learning_rate < 0:
+            raise ValueError(f"Learning rate must be non-negative, currently it is - {learning_rate}")
 
         for layer_index in range(self.number_of_layers, 0, -1):
             layer = self.modules[layer_index - 1][0]
@@ -723,3 +732,141 @@ class Model():
         }
 
         self.last_operation = "set parameters"
+
+
+
+class Optimizer():
+    """
+    An optimizer with different optimizers as functions.
+    
+    Current optimizers available are:
+        - sgd (Stochastic Gradient Descent)
+        - momentum
+    """
+
+    def __init__(self):
+        """
+        """
+
+        self.velocity = None
+
+    def sgd(self, model : Model, learning_rate : float):
+        """
+        Updates a model's parameters using Stochastic Gradient Descent
+
+            Parameters(t+1) = Parameters(t) - learning_rate * Gradients
+
+        Args:
+            model (Model): The model which will have its parameters changed.
+            learning_rate (float): The size of the step taken by the model.
+        
+        Raises:
+            ValueError: If the learning rate is not a number, infinite or negative.
+        """
+
+        if model.last_operation != "backwards":
+                    raise SequenceError(
+                        "Must complete a backward pass immediately before updating a model's parameters."
+                    )
+        
+        try:
+            learning_rate = float(learning_rate)
+        except (TypeError, ValueError) as exc:
+            raise TypeError("Learning rate must be a number, preferably float") from exc
+        
+        if not np.isfinite(learning_rate):
+            raise ValueError(f"Learning rate must be finite, currently it is - {learning_rate}")
+
+        if learning_rate < 0:
+            raise ValueError(f"Learning rate must be non-negative, currently it is - {learning_rate}")
+
+        model.update_parameters(learning_rate)
+
+
+    def momentum(self, model : Model, momentum_factor : float, learning_rate : float):
+        """
+        Updates a model's parameters using momentum based gradient descent
+
+            Velocity(t+1) = momentum_factor * Velocity(t) + (1 - momentum_factor) * Gradient
+
+            Parameters(t+1) = Parameters(t) - learning_rate * Velocity(t+1)
+
+        Args:
+            model (Model): The model which will have its parameters changed.
+            momentum_factor (float): The proportion of the model's step based on previous gradients.
+            learning_rate (float): The size of the step taken by the model.
+                
+        Raises:
+            ValueError: If the momentum factor or the learning rate is not a number, 
+                        infinite or negative.        
+        """
+
+        try:
+            momentum_factor = float(momentum_factor)
+        except (TypeError, ValueError) as exc:
+            raise TypeError("Momentum factor must be a number, preferably float") from exc
+
+        if not np.isfinite(momentum_factor):
+            raise ValueError(f"Momentum factor must be finite, currently it is - {momentum_factor}")
+
+        if momentum_factor < 0 or momentum_factor > 1:
+            raise ValueError(
+                f"Momentum factor must be between 0 and 1, currently it is - {momentum_factor}"
+            )
+
+        if model.last_operation != "backwards":
+            raise SequenceError(
+                "Must complete a backward pass immediately before updating a model's parameters."
+            )
+
+        try:
+            learning_rate = float(learning_rate)
+        except (TypeError, ValueError) as exc:
+            raise TypeError("Learning rate must be a number, preferably float") from exc
+
+        if not np.isfinite(learning_rate):
+            raise ValueError(f"Learning rate must be finite, currently it is - {learning_rate}")
+
+        if learning_rate < 0:
+            raise ValueError(f"Learning rate must be non-negative, currently it is - {learning_rate}")
+
+        if self.velocity is None:
+            self.velocity = {
+                key: {
+                    "dW": gradient["dW"].copy(),
+                    "dB": gradient["dB"].copy(),
+                }
+                for key, gradient in model.gradients.items()
+            }
+        else:
+            for key, gradient in model.gradients.items():
+                if key not in self.velocity:
+                    raise ValueError(f"Momentum state does not contain gradient group {key}.")
+
+                self.velocity[key]["dW"] = (
+                    momentum_factor * self.velocity[key]["dW"]
+                    + (1 - momentum_factor) * gradient["dW"]
+                )
+                self.velocity[key]["dB"] = (
+                    momentum_factor * self.velocity[key]["dB"]
+                    + (1 - momentum_factor) * gradient["dB"]
+                )
+
+        original_model_gradients = deepcopy(model.gradients)
+        try:
+            model.gradients = deepcopy(self.velocity)
+
+            for layer_idx in range(1, model.number_of_layers + 1):
+                key = f"Layer {layer_idx}"
+                layer = model.modules[layer_idx - 1][0]
+                layer.gradients["dW"] = self.velocity[key]["dW"].copy()
+                layer.gradients["dB"] = self.velocity[key]["dB"].copy()
+
+            model.update_parameters(learning_rate=learning_rate)
+        finally:
+            model.gradients = original_model_gradients
+            for layer_idx in range(1, model.number_of_layers + 1):
+                key = f"Layer {layer_idx}"
+                layer = model.modules[layer_idx - 1][0]
+                layer.gradients["dW"] = original_model_gradients[key]["dW"].copy()
+                layer.gradients["dB"] = original_model_gradients[key]["dB"].copy()

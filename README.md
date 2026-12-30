@@ -1,8 +1,14 @@
-# Autograd
+# <div align="center">Autograd</div>
+
+<div align="center">
 
 A small neural-network library built from scratch using NumPy. This project was created to develop a deeper understanding of the mathematics and algorithms behind machine-learning libraries such as PyTorch.
 
+</div>
+
 The library includes the basic components needed to build and train a fully connected classification model, including LinearLayers, ReLU, Softmax, backpropagation and gradient descent. The project also includes a Demonstration notebook where linear regression and a MNIST classifier are created, trained and shown.
+
+---
 
 ## Features
 
@@ -13,17 +19,25 @@ The library includes the basic components needed to build and train a fully conn
 - Forward propagation
 - Backpropagation for Softmax with cross-entropy loss
 - Gradient-descent parameter updates
+- Momentum based optimizer
 - Basic parameter saving and loading
 - MNIST classification demonstration
 
+---
+
 ## Project Structure
 
-- `main.py` - The core NumPy-based library.
-- `Demonstration.ipynb` - Demonstrations of the library components, linear regression, and MNIST classification.
-- `build.ipynb` - Development and testing notebook used while building the project.
-- `reduced_MNIST_data` - Reduced MNIST dataset used by the demonstration notebook (~1MB).
-- `pretrained_model_parameters.pkl` - Saved model parameters used by the demonstration.
-- `LICENSE` - GNU General Public License version 3.
+| File | Description |
+|:---|:---|
+| `main.py` | The core NumPy-based library. |
+| `Demonstration.ipynb` | Demonstrations of the library components, linear regression, and MNIST classification. |
+| `build.ipynb` | Development and testing notebook used while building the project. |
+| `reduced_MNIST_data` | Reduced MNIST dataset used by the demonstration notebook (~1MB). |
+| `pretrained_model_parameters.pkl` | Saved model parameters used by the demonstration. |
+| `Saved_model_traning_data.png` | Training-loss and validation-accuracy plot shown in the README. |
+| `LICENSE` | GNU General Public License version 3. |
+
+---
 
 ## Requirements
 
@@ -40,6 +54,8 @@ Install the Python dependencies with:
 ```bash
 python -m pip install numpy pandas matplotlib jupyter
 ```
+
+---
 
 ## Usage
 
@@ -70,13 +86,25 @@ for _ in range(100):
 
 The complete workflow, including data preparation and visual predictions, is available in `Demonstration.ipynb`.
 
+---
+
 ## Results
+
+### My Multi Layer Perceptron's training run:
+
+<div align="center">
+
+![Training results](Saved_model_traning_data.png)
+
+</div>
 
 The MNIST demonstration trains a small fully connected neural network and evaluates it on a held-out development set. The notebook also loads a set of pretrained parameters to demonstrate how a trained model can be reused.
 
 The model is intended for education and experimentation, not production use. Training speed and accuracy are very limited compared with established machine-learning libraries.
 
 However, the saved model reached a validation accuracy of ~97% using the momentum optimizer.
+
+---
 
 ## Limitations and Possible Improvements
 
@@ -86,6 +114,8 @@ However, the saved model reached a validation accuracy of ~97% using the momentu
 - More activation functions, initialisation methods, tests, and numerical checks could be added.
 
 However, all of the above could be added quickly, as the hard part of creating the initial systems is done.
+
+---
 
 ## Learning Resources
 
@@ -97,6 +127,8 @@ The following resources helped with the mathematics, algorithms, and Python impl
 - [GeeksforGeeks](https://www.geeksforgeeks.org/)
 
 AI tools, including Gemini and ChatGPT, were used for explanations, syntax help, debugging suggestions, and research. **No** function was blindly copied or fully created by an AI tool.
+
+---
 
 ## License
 
